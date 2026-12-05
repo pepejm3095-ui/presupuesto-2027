@@ -132,7 +132,10 @@ form.stackf label,.acc-form label{display:grid;gap:6px;font-size:13.5px;font-wei
 .acc-form{display:grid;grid-template-columns:2fr 1.3fr 1.3fr 1.6fr auto;gap:10px;align-items:end;margin-bottom:14px}
 .nl-form{grid-template-columns:repeat(3,minmax(0,1fr))}
 .nl-btns{display:flex;gap:8px;align-items:end}
-@media(max-width:800px){.acc-form,.nl-form{grid-template-columns:1fr}}
+.ceco-form{grid-template-columns:160px minmax(0,1fr) auto}
+#tCeco td,#tCeco th{text-align:left}#tCeco td.acts,#tCeco th.num,#tCeco td.num{text-align:right}
+#tCeco input.field{min-height:36px}
+@media(max-width:800px){.acc-form,.nl-form,.ceco-form{grid-template-columns:1fr}}
 
 /* tablas de resumen */
 .cons td,.cons th{padding:10px 12px;text-align:right}

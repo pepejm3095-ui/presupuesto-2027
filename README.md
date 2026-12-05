@@ -55,5 +55,9 @@ mientras la captura siga abierta. Las líneas del formato original no se pueden 
 - El administrador puede **editar** cualquier dato de una línea (área, rubro, concepto, cuenta, descripción, CECO)
   y quitar cualquier línea.
 
+## Departamentos (CECO)
+En **Accesos → Departamentos (CECO)** el administrador da de alta CECO nuevos (código de 2 a 10 letras o números
+y nombre), los renombra y quita los que no tienen partidas ni accesos. El código no cambia una vez creado.
+
 ## Base de datos
 Migraciones en `supabase/migrations/`, función en `supabase/functions/cuentas/`.

@@ -6,7 +6,7 @@
 <title>Presupuesto maestro 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=202612041948">
+<link rel="stylesheet" href="estilos.css?v=202612042008">
 </head>
 <body>
 <section id="vLogin">
@@ -159,13 +159,23 @@
       <button class="btn sm" id="bCopy" type="button" style="margin-top:10px">Copiar instrucciones</button>
     </div>
     <div class="grid" style="max-height:none"><table class="cons" id="tAcc"></table></div>
+
+    <h2 style="margin:36px 0 6px">Departamentos (CECO)</h2>
+    <p class="help" style="margin-top:0">Los CECO segregan el gasto. Un CECO nuevo queda disponible al agregar o editar líneas y al dar accesos. El código no se puede cambiar después; el nombre sí. Solo se pueden quitar los que no tienen partidas ni accesos.</p>
+    <form id="fNuevoCeco" class="acc-form ceco-form">
+      <label>Código<input class="field" id="ccCod" maxlength="10" required placeholder="DE18" autocomplete="off"></label>
+      <label>Nombre<input class="field" id="ccNom" maxlength="60" required placeholder="Ej. ASUNTOS REGULATORIOS" autocomplete="off"></label>
+      <button class="btn pri" type="submit">Agregar CECO</button>
+    </form>
+    <p class="msg" id="msg4"></p>
+    <div class="grid" style="max-height:none"><table class="cons" id="tCeco"></table></div>
   </section>
 </main>
 </section>
 
 <script src="vendor/supabase.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
-<script src="config.js?v=202612041948"></script>
-<script src="app.js?v=202612041948"></script>
+<script src="config.js?v=202612042008"></script>
+<script src="app.js?v=202612042008"></script>
 </body>
 </html>

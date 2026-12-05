@@ -304,6 +304,7 @@ function cons() {
 // ---------- accesos (administrador) ----------
 function accRender() {
   const areaOpt = '<option value="">—</option>' + AREAS_ALL.map(a => `<option value="${a.k}">${esc(a.nombre)}</option>`).join('');
+  cecoRender();
   $('acArea').innerHTML = areaOpt;
   $('acCeco').innerHTML = '<option value="">Todos los departamentos</option>' + Object.entries(DEP).map(([k, v]) => `<option value="${k}">${k} · ${esc(v)}</option>`).join('');
   const an = Object.fromEntries(AREAS.map(a => [a.k, a.nombre]));
@@ -347,6 +348,50 @@ $('bCopy').onclick = async () => {
   try { await navigator.clipboard.writeText(t); $('bCopy').textContent = 'Copiado'; } catch { $('bCopy').textContent = 'Copia el texto manualmente'; }
   setTimeout(() => $('bCopy').textContent = 'Copiar instrucciones', 2000);
 };
+
+
+// ---------- departamentos (CECO) ----------
+let cecoEdit = null;
+function cecoRender() {
+  const usos = c => ({ l: LINEAS.filter(l => l.ceco === c).length, a: accesos.filter(a => a.ceco === c).length });
+  $('tCeco').innerHTML = `<thead><tr><th>Código</th><th>Nombre</th><th class="num">Partidas</th><th class="num">Presupuesto 2027</th><th></th></tr></thead><tbody>` +
+    Object.keys(DEP).sort().map(c => {
+      const u = usos(c), t = sum(mesesDe(LINEAS.filter(l => l.ceco === c)));
+      const nombre = cecoEdit === c
+        ? `<form class="ceco-ren" data-ceco="${c}" style="display:flex;gap:6px"><input class="field" name="n" value="${esc(DEP[c])}" maxlength="60" aria-label="Nombre de ${c}"><button class="btn sm pri" type="submit">Guardar</button><button class="btn sm" type="button" data-cancel="1">Cancelar</button></form>`
+        : esc(DEP[c]);
+      return `<tr><td><b>${c}</b></td><td>${nombre}</td><td class="num">${u.l}</td><td class="num">${money(t)}</td><td class="acts">${cecoEdit === c ? '' : `<button class="btn sm" type="button" data-ren="${c}">Renombrar</button>`}${u.l || u.a ? '' : ` <button class="btn sm warn" type="button" data-delceco="${c}">Quitar</button>`}</td></tr>`;
+    }).join('') + '</tbody>';
+}
+$('fNuevoCeco').onsubmit = async e => {
+  e.preventDefault();
+  const ceco = $('ccCod').value.trim().toUpperCase(), nombre = $('ccNom').value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{2,10}$/.test(ceco)) return say('El código lleva de 2 a 10 letras o números, sin espacios (ej. DE18).', true, 'msg4');
+  if (DEP[ceco]) return say(`El CECO ${ceco} ya existe (${DEP[ceco]}).`, true, 'msg4');
+  if (!nombre) return say('Escribe el nombre del departamento.', true, 'msg4');
+  const { data, error } = await sb.from('departamentos').insert({ ceco, nombre }).select().single();
+  if (error) return say('No se pudo agregar: ' + error.message, true, 'msg4');
+  DEP[data.ceco] = data.nombre; $('fNuevoCeco').reset(); accRender();
+  say(`CECO ${data.ceco} · ${data.nombre} agregado. Ya puedes usarlo al agregar o editar líneas y al dar accesos.`, false, 'msg4');
+};
+$('tCeco').addEventListener('click', async e => {
+  const r = e.target.closest('[data-ren]'); if (r) { cecoEdit = r.dataset.ren; cecoRender(); $('tCeco').querySelector('input[name=n]')?.focus(); return; }
+  if (e.target.closest('[data-cancel]')) { cecoEdit = null; cecoRender(); return; }
+  const d = e.target.closest('[data-delceco]'); if (!d) return;
+  if (d.dataset.c !== '1') { d.dataset.c = '1'; d.textContent = '¿Quitar?'; setTimeout(() => { d.dataset.c = ''; d.textContent = 'Quitar'; }, 4000); return; }
+  const c = d.dataset.delceco;
+  const { error } = await sb.from('departamentos').delete().eq('ceco', c);
+  if (error) return say(error.code === '23503' ? `No se puede quitar ${c}: tiene partidas, accesos o capturas.` : 'No se pudo quitar: ' + error.message, true, 'msg4');
+  delete DEP[c]; accRender(); say(`CECO ${c} quitado.`, false, 'msg4');
+});
+$('tCeco').addEventListener('submit', async e => {
+  const f = e.target.closest('.ceco-ren'); if (!f) return; e.preventDefault();
+  const c = f.dataset.ceco, nombre = f.elements.n.value.trim().toUpperCase();
+  if (!nombre) return say('El nombre no puede quedar vacío.', true, 'msg4');
+  const { data, error } = await sb.from('departamentos').update({ nombre }).eq('ceco', c).select().single();
+  if (error || !data) return say('No se pudo renombrar' + (error ? ': ' + error.message : '.'), true, 'msg4');
+  DEP[c] = data.nombre; cecoEdit = null; accRender(); say(`${c} ahora se llama ${data.nombre}.`, false, 'msg4');
+});
 
 // ---------- exportar ----------
 // Columnas de la plantilla: A=ID (fila del formato oficial), B..H descriptivas, I..T meses, U total, V nota
