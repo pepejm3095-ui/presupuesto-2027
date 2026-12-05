@@ -5,163 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Presupuesto maestro 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: sobria, de control financiero; cada número en su lugar.
-   IDEA: tablero de control de captura: cada área es un indicador que pasa de gris a listo.
-   PICTURE: la franja de áreas con su total y estado, y debajo la hoja de captura mensual.
-   COLOUR and TYPE: panel acero, tinta negra, blanco, rojo alarma para pendientes; Inter Tight + Inter.
-   LAYOUT: encabezado corto, franja de áreas a todo lo ancho, rejilla de captura con columnas fijas. */
-:root{color-scheme:light dark;
-/* Colores de marca Global Tech: azul marino RGB(51,52,124) #33347C, azul #1E8BD0 y verde #1BA38B del logo */
---marino:#33347C;--azul:#1E8BD0;--verde:#1BA38B;
---bg:light-dark(#f3f4fa,#13142a);--panel:light-dark(#e2e4f2,#232551);--card:light-dark(#fff,#1a1b38);
---ink:light-dark(#33347C,#e9eafb);--text:light-dark(#1d1e3f,#e9eafb);--mute:light-dark(#5a5d86,#a3a6cf);--line:light-dark(#c8cbe3,#3a3c72);
---red:#e8251a;--ok:light-dark(#1BA38B,#3fd0b3);--in:light-dark(#fff,#15162e);--hi:light-dark(#e3f2fc,#1f3a5c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num-big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-header.band{padding-bottom:12px}
-h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 4px;text-wrap:balance}
-.sub{color:var(--mute);margin:0}
-.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px;background:var(--line);border:2px solid var(--ink);margin-top:18px}
-.chip{all:unset;cursor:pointer;background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-height:92px;position:relative}
-.chip:focus-visible{outline:3px solid var(--azul);outline-offset:-3px}
-.chip b{font:600 14px "Inter Tight",sans-serif;overflow-wrap:anywhere;hyphens:auto}
-.chip .amt{font:700 clamp(15px,1.5vw,20px) "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chip .st{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none}
-.dot.cap{background:#e0a100}.dot.env{background:var(--verde)}
-.chip[aria-current=true]{background:var(--marino);color:#fff}
-.chip[aria-current=true] .st{color:inherit;opacity:.8}
-.chip[aria-current=true] .dot.env{background:#fff}
-.chip.all{background:var(--card)}.chip.all[aria-current=true]{background:var(--marino);color:#fff}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 10px}
-.tools h2{font-size:24px;margin:0 auto 0 0;line-height:1.1}
-input,button,textarea{font:inherit}
-.search{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--in);color:var(--ink);font-size:16px;width:min(280px,100%)}
-.btn{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
-.btn.pri{background:var(--marino);color:#fff}
-.btn.warn{border-color:var(--red);color:var(--red)}
-.btn:disabled{opacity:.4;cursor:default}
-.btn:focus-visible,.search:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
-.msg{font-size:13.5px;color:var(--mute);min-height:20px;margin:0 0 8px}
-.msg.err{color:var(--red)}
-.grid{overflow:auto;max-height:72vh;border:2px solid var(--ink);background:var(--card)}
-table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
-th,td{border-bottom:1px solid var(--line);padding:0;white-space:nowrap}
-thead th{position:sticky;top:0;z-index:3;background:var(--panel);font:600 12.5px Inter,sans-serif;padding:8px 6px;text-align:right}
-thead th:first-child{text-align:left;left:0;z-index:4}
-td.c{position:sticky;left:0;z-index:2;background:var(--card);padding:6px 10px;white-space:normal;width:300px;min-width:240px;max-width:340px;border-right:1px solid var(--line)}
-td.c small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
-td.ceco{padding:0 8px;color:var(--mute);font-size:12.5px}
-td.n{text-align:right}
-td.n input{width:96px;height:36px;border:0;background:transparent;color:var(--ink);text-align:right;padding:0 8px;font-size:14px;font-variant-numeric:tabular-nums}
-td.n input:focus{outline:2px solid var(--azul);outline-offset:-2px;background:var(--hi)}
-td.n input:disabled{color:var(--mute)}
-td.t input{font-weight:600}
-td.n input.has{font-weight:600}
-tr.sec td{background:var(--marino);color:#fff;font:600 13px "Inter Tight",sans-serif;padding:7px 8px;text-align:right;position:sticky;top:33px;z-index:1}
-tr.sec td.c{background:var(--marino);color:#fff;z-index:2}
-tr.grp td{background:var(--panel);text-align:right;padding:6px 8px;font-weight:600;font-size:13.5px}
-tr.grp td.c{background:var(--panel);cursor:pointer}
-tr.sec td.c,tr.grp td.c{text-align:left}
-tr.grp td.c::before{content:"▸ ";display:inline}
-tr.grp.open td.c::before{content:"▾ "}
-tr.kid td.c{padding-left:26px}
-tr.hide{display:none}
-tfoot td{position:sticky;bottom:0;background:var(--panel);font-weight:700;padding:8px;text-align:right;border-top:2px solid var(--ink)}
-tfoot td.c{z-index:3;background:var(--panel)}
-.note{display:grid;gap:6px;margin-top:14px;max-width:760px}
-.note textarea{min-height:70px;padding:10px;border:1px solid var(--line);background:var(--in);color:var(--ink);font-size:16px}
-.cons td,.cons th{padding:8px 10px;text-align:right}
-.cons td:first-child,.cons th:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
-.cons thead th:first-child{background:var(--panel);z-index:4}
-.cons tr.tot td{font-weight:700;border-top:2px solid var(--ink);background:var(--panel)}
-.bar{height:6px;background:var(--line);margin-top:4px}.bar i{display:block;height:100%;background:var(--azul)}
-.help{color:var(--mute);font-size:13.5px;max-width:860px}
-.banner{background:var(--red);color:#fff;padding:10px 14px;margin-top:12px;font-weight:500}
-.hidden{display:none!important}
-@media(min-width:1000px){.strip{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column}}
-@media(max-width:600px){td.c{min-width:170px;width:190px}.tools h2{width:100%}}
-@media(prefers-reduced-motion:no-preference){.chip{transition:background .2s}}
-
-
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.marca{display:flex;align-items:center;gap:18px;min-width:0}
-.logo{display:block;background:#fff;border-radius:10px;padding:8px 12px;flex:none}
-.logo img{display:block;height:64px;width:auto}
-header.band{border-top:6px solid var(--marino);background:linear-gradient(180deg,light-dark(#fff,#1a1b38) 0,var(--bg) 100%)}
-h1{color:var(--ink)}
-.login{border-top:6px solid var(--marino)}
-.login .logo{padding:0;margin:0 0 14px}.login .logo img{height:78px}
-@media(max-width:600px){.logo img{height:44px}.marca{gap:12px}}
-.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}
-.btn.sm{min-height:36px;padding:0 12px;font-size:13.5px}
-.login{max-width:420px;margin:6vh auto;background:var(--card);border:2px solid var(--ink);padding:28px}
-.login h1{font-size:30px}
-.tabs{display:flex;gap:0;margin:18px 0 14px;border-bottom:2px solid var(--ink)}
-.tabs button{all:unset;cursor:pointer;padding:10px 14px;font-weight:600}
-.tabs button[aria-selected=true]{background:var(--marino);color:#fff}
-.tabs button:focus-visible{outline:3px solid var(--azul)}
-form.stackf{display:grid;gap:12px}
-form.stackf label{display:grid;gap:4px;font-size:14px;font-weight:500}
-.field,select.field{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--in);color:var(--ink);font-size:16px;width:100%}
-.field:focus-visible{outline:3px solid var(--azul);outline-offset:1px}
-td.nt input{width:220px;height:36px;border:0;background:transparent;color:var(--ink);padding:0 8px;font-size:13.5px}
-td.nt input:focus{outline:2px solid var(--azul);outline-offset:-2px;background:var(--hi)}
-.acc-form{display:grid;grid-template-columns:2fr 1.3fr 1.3fr 1.6fr auto;gap:8px;align-items:end;margin-bottom:12px}
-.acc-form label{display:grid;gap:4px;font-size:13px;font-weight:500}
-@media(max-width:800px){.acc-form{grid-template-columns:1fr}}
-.cons td.acts{text-align:right;white-space:nowrap}
-#tAcc td,#tAcc th{text-align:left}#tAcc td.acts{text-align:right}
-.codbox{border:2px solid var(--ink);background:var(--card);padding:16px;margin:12px 0;max-width:640px}
-.codbox .cod{font:700 30px "Inter Tight",sans-serif;letter-spacing:.06em;margin:6px 0}
-.grid.drop{outline:3px dashed var(--red);outline-offset:-6px}
-.err{color:var(--red)}
-.nl-form{grid-template-columns:repeat(3,minmax(0,1fr))}
-.nl-btns{display:flex;gap:8px;align-items:end}
-@media(max-width:800px){.nl-form{grid-template-columns:1fr}}
-.acc-lin{display:flex;gap:6px;margin-top:6px}
-button.quitar{min-height:30px;font-size:12.5px;padding:0 10px}
-.modos{display:flex;gap:0;margin-top:18px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
-.modos button{all:unset;cursor:pointer;padding:10px 18px;font:600 15px "Inter Tight",sans-serif;min-height:24px}
-.modos button[aria-selected=true]{background:var(--marino);color:#fff}
-.modos button:focus-visible{outline:3px solid var(--azul);outline-offset:-3px}
-.modos+.strip{margin-top:0;border-top:0}
-.cierre{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
-.chk{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px;background:var(--line);border:2px solid var(--ink);margin:8px 0 18px}
-.kpi{background:var(--card);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
-.kpi span{font-size:13px;color:var(--mute)}.kpi b{font:700 clamp(22px,2.6vw,32px) "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kpi em{font-style:normal;font-size:13px;color:var(--mute)}
-.kpi.over b,.kpi.over em{color:var(--red)}
-.over{color:var(--red);font-weight:600}
-.mbars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:170px;align-items:end;border-bottom:1px solid var(--ink);padding-top:8px}
-.mb{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}
-.mbp{display:flex;gap:2px;align-items:flex-end;height:calc(100% - 20px);width:100%;justify-content:center}
-.mbp i{display:block;width:min(16px,40%)}
-.bp{background:light-dark(#a9d3f0,#2f5f8c)}.br{background:var(--ink)}.br.over{background:var(--red)}
-.mb span{font-size:12px;color:var(--mute)}.mb span.sel{color:var(--ink);font-weight:700}
-.leyenda{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--mute);flex-wrap:wrap}
-.leyenda i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px}
-#vComp h3{font:700 19px "Inter Tight",sans-serif;margin:26px 0 10px}
-.comp-det td small{display:block;color:var(--mute);font-size:12px}
-.comp-det td:first-child{white-space:normal;min-width:220px}
-.comp-det tr.sec td{background:var(--marino);color:#fff;font:600 13px "Inter Tight",sans-serif;text-align:left;position:static}
-.comp-det tr.sec2 td{background:var(--panel);font-weight:600}
-.cons td.tl,.cons th.tl{text-align:left;white-space:normal;min-width:180px}
-.pill{display:inline-block;padding:2px 10px;border:1px solid var(--ink);font-size:13px;margin-left:8px;vertical-align:middle}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=202612041948">
 </head>
 <body>
 <section id="vLogin">
+  <div class="login-arte">
+    <svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="cinta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E8BD0"/><stop offset="1" stop-color="#1BA38B"/></linearGradient></defs>
+      <path d="M330 70c-90-28-190 10-222 92-30 76 14 160 92 182 34 10 70 6 98-10-60 8-118-24-138-82-24-70 18-146 92-170 26-8 52-10 78-12z" fill="url(#cinta)" opacity=".9"/>
+      <path d="M232 180c34 6 58 34 62 66 2 18-2 34-10 48-8-40-32-76-66-96z" fill="#1BA38B" opacity=".85"/></svg>
+    <h1>Presupuesto maestro 2027</h1>
+    <p>Captura, revisión y seguimiento del gasto por área y departamento de Global Tech Medical Devices.</p>
+  </div>
   <div class="login">
     <span class="logo"><img src="assets/logo-globaltech.png" alt="Globaltech Medical Devices"></span>
-    <h1>Presupuesto maestro 2027</h1>
-    <p class="sub">Global Tech Medical Devices · captura por área</p>
+    <h2>Entra a tu cuenta</h2>
+    <p class="sub">Usa el correo con el que Finanzas te dio acceso.</p>
     <div class="tabs" role="tablist">
       <button id="tabEntrar" role="tab" aria-selected="true" type="button">Entrar</button>
       <button id="tabActivar" role="tab" aria-selected="false" type="button">Activar cuenta</button>
@@ -207,9 +66,11 @@ button.quitar{min-height:30px;font-size:12.5px;padding:0 10px}
     </form>
   </div>
   <div id="sinAcceso" class="banner hidden">Tu cuenta aún no tiene áreas asignadas. Pide a Finanzas que te dé acceso.</div>
+</header>
+<div class="deck">
   <div class="modos" id="modos" role="tablist" aria-label="Apartado"></div>
   <nav class="strip" id="strip" aria-label="Áreas"></nav>
-</header>
+</div>
 
 <main class="band" id="main" style="padding-top:0">
   <section id="vCap">
@@ -218,21 +79,23 @@ button.quitar{min-height:30px;font-size:12.5px;padding:0 10px}
       <select class="search" id="fCeco" aria-label="Departamento"></select>
       <input class="search" id="q" type="search" placeholder="Buscar concepto, cuenta o CECO" aria-label="Buscar">
     </div>
-    <div class="tools" style="margin-top:0">
+    <div class="barra">
       <button class="btn pri" id="bSave" type="button" disabled>Guardar</button>
       <button class="btn" id="bSend" type="button">Enviar a Finanzas</button>
       <button class="btn warn" id="bReopen" type="button">Reabrir captura</button>
+      <span class="sep" aria-hidden="true"></span>
       <button class="btn" id="bNueva" type="button">Agregar línea</button>
       <button class="btn" id="bOpen" type="button">Abrir todo</button>
+      <span class="sep" aria-hidden="true"></span>
       <button class="btn" id="bXA" type="button">Descargar plantilla</button>
-      <button class="btn pri" id="bImp" type="button">Cargar Excel</button>
+      <button class="btn" id="bImp" type="button">Cargar Excel</button>
       <input type="file" id="fImp" accept=".xlsx,.xls,.xlsm" class="hidden">
       <button class="btn" id="bReload" type="button">Recargar</button>
       <label id="lCierre" class="cierre hidden">Mes de cierre del real <select class="search" id="fCierre"><option value="0">Sin mes cerrado</option><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></label>
     </div>
     <p class="msg" id="msg">Cargando…</p>
     <div id="nlBox" class="codbox hidden" style="max-width:none">
-      <h3 id="nlTitulo" style="margin:0 0 10px;font:700 18px 'Inter Tight',sans-serif">Agregar línea</h3>
+      <h3 id="nlTitulo" style="margin:0 0 14px">Agregar línea</h3>
       <form id="fNueva" class="acc-form nl-form">
         <label id="nlAreaL">Área<select class="field" id="nlArea"></select></label>
         <label>Rubro<input class="field" id="nlRubro" list="nlRubros" maxlength="80"></label>
@@ -302,7 +165,7 @@ button.quitar{min-height:30px;font-size:12.5px;padding:0 10px}
 
 <script src="vendor/supabase.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
-<script src="config.js?v=202611240956"></script>
-<script src="app.js?v=202611240956"></script>
+<script src="config.js?v=202612041948"></script>
+<script src="app.js?v=202612041948"></script>
 </body>
 </html>

@@ -152,13 +152,15 @@ const mesesDe = ls => { const m = Array(12).fill(0); for (const l of ls) { const
 function strip() {
   const dots = { ini: '', cap: 'cap', par: 'cap', env: 'env' };
   const chips = verTodas() ? [{ k: TODAS, nombre: 'Todas las áreas' }, ...AREAS] : AREAS;
+  const G = sum(mesesDe(LINEAS)) || 1;
   let h = chips.map(a => {
     const e = estado(a.k), t = sum(mesesDe(lineasArea(a.k)));
     const d = lineasArea(a.k).some(l => dirty.has(l.id));
-    return `<button class="chip" type="button" data-k="${a.k}" aria-current="${view === 'cap' && cur === a.k}"><b>${esc(a.nombre)}${d ? ' •' : ''}</b><span class="amt">${money(t)}</span><span class="st"><i class="dot ${dots[e]}"></i>${ESTX[e]}</span></button>`;
+    const peso = a.k === TODAS ? 100 : t / G * 100;
+    return `<button class="chip${a.k === TODAS ? ' todas' : ''}" type="button" data-k="${a.k}" aria-current="${view === 'cap' && cur === a.k}"><b>${esc(a.nombre)}${d ? ' •' : ''}</b><span class="amt">${money(t)}</span><span class="peso" title="${peso.toFixed(1)}% del presupuesto total"><i style="width:${peso.toFixed(1)}%"></i></span><span class="st"><i class="dot ${dots[e]}"></i>${ESTX[e]}${a.k === TODAS ? '' : ' · ' + peso.toFixed(0) + '%'}</span></button>`;
   }).join('');
-  if (verTodas()) h += `<button class="chip all" type="button" data-k="consolidado" aria-current="${view === 'cons'}"><b>Consolidado</b><span class="amt">${money(sum(mesesDe(LINEAS)))}</span><span class="st">${AREAS.filter(a => estado(a.k) === 'env').length} de ${AREAS.length} áreas enviadas</span></button>`;
-  if (admin) h += `<button class="chip all" type="button" data-k="accesos" aria-current="${view === 'acc'}"><b>Accesos</b><span class="amt">${new Set(accesos.map(a => a.email)).size}</span><span class="st">usuarios con acceso</span></button>`;
+  if (verTodas()) h += `<button class="chip all" type="button" data-k="consolidado" aria-current="${view === 'cons'}"><b>Consolidado</b><span class="amt">${money(sum(mesesDe(LINEAS)))}</span><span class="st">${AREAS.filter(a => estado(a.k) === 'env').length} de ${AREAS.length} enviadas</span></button>`;
+  if (admin) h += `<button class="chip all" type="button" data-k="accesos" aria-current="${view === 'acc'}"><b>Accesos</b><span class="amt">${new Set(accesos.map(a => a.email)).size}</span><span class="st">usuarios</span></button>`;
   $('strip').innerHTML = h;
 }
 
