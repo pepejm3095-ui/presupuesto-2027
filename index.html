@@ -6,7 +6,7 @@
 <title>Presupuesto maestro 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=202612042008">
+<link rel="stylesheet" href="estilos.css?v=202612051915">
 </head>
 <body>
 <section id="vLogin">
@@ -42,21 +42,25 @@
   </div>
 </section>
 
-<section id="vApp" class="hidden">
-<header class="band">
-  <div class="top">
-    <div class="marca">
-      <span class="logo"><img src="assets/logo-globaltech.png" alt="Globaltech Medical Devices"></span>
-      <div>
-      <h1>Presupuesto maestro 2027</h1>
-      <p class="sub">Global Tech Medical Devices, S. de R.L. de C.V.</p>
-      </div>
-    </div>
-    <div class="who"><span id="who"></span>
-      <button class="btn sm" id="bPass" type="button">Cambiar contraseña</button>
+<section id="vApp" class="hidden app">
+<aside class="side">
+  <div class="side-top">
+    <span class="logo"><img src="assets/logo-globaltech.png" alt="Globaltech Medical Devices"></span>
+    <p class="side-tit">Presupuesto maestro 2027</p>
+  </div>
+  <nav class="nav" id="nav" aria-label="Menú"></nav>
+  <div class="yo">
+    <b id="yoNom"></b>
+    <span id="yoRol"></span>
+    <span id="yoArea"></span>
+    <div class="yo-btns">
+      <button class="btn sm" id="bPass" type="button">Contraseña</button>
       <button class="btn sm" id="bSalir" type="button">Salir</button>
     </div>
   </div>
+  <svg class="side-arco" viewBox="0 0 300 300" aria-hidden="true"><circle cx="230" cy="250" r="190" fill="none" stroke="#fff" stroke-width="34"/></svg>
+</aside>
+<div class="cuerpo">
   <div id="dlgPass" class="codbox hidden">
     <form id="fPass" class="stackf">
       <label>Nueva contraseña<input class="field" id="nPass" type="password" autocomplete="new-password"></label>
@@ -66,13 +70,8 @@
     </form>
   </div>
   <div id="sinAcceso" class="banner hidden">Tu cuenta aún no tiene áreas asignadas. Pide a Finanzas que te dé acceso.</div>
-</header>
-<div class="deck">
-  <div class="modos" id="modos" role="tablist" aria-label="Apartado"></div>
-  <nav class="strip" id="strip" aria-label="Áreas"></nav>
-</div>
-
-<main class="band" id="main" style="padding-top:0">
+  <nav class="strip deck" id="strip" aria-label="Áreas"></nav>
+<main id="main">
   <section id="vCap">
     <div class="tools">
       <h2><span id="tArea">Área</span><span class="pill" id="estadoArea"></span></h2>
@@ -142,9 +141,10 @@
   </section>
 
   <section id="vAcc" class="hidden">
-    <div class="tools"><h2>Accesos</h2></div>
+    <div class="tools"><h2>Usuarios</h2></div>
     <p class="help" style="margin-top:0"><b>Captura</b>: edita las partidas de un área según la columna "Llenado por"; si eliges un departamento, solo edita ese CECO. <b>Consulta</b>: ve, sin editar, todo lo de un departamento. <b>Administrador</b>: ve y edita todo, reabre capturas y da accesos.</p>
     <form id="fAcc" class="acc-form">
+      <label>Nombre<input class="field" id="acNom" maxlength="80" autocomplete="off" placeholder="Nombre y apellido"></label>
       <label>Correo<input class="field" id="acEmail" type="email" required></label>
       <label>Rol<select class="field" id="acRol"><option value="captura">Captura</option><option value="consulta">Consulta</option><option value="admin">Administrador</option></select></label>
       <label>Área (Llenado por)<select class="field" id="acArea"></select></label>
@@ -160,7 +160,10 @@
     </div>
     <div class="grid" style="max-height:none"><table class="cons" id="tAcc"></table></div>
 
-    <h2 style="margin:36px 0 6px">Departamentos (CECO)</h2>
+  </section>
+
+  <section id="vDep" class="hidden">
+    <div class="tools"><h2>Departamentos (CECO)</h2></div>
     <p class="help" style="margin-top:0">Los CECO segregan el gasto. Un CECO nuevo queda disponible al agregar o editar líneas y al dar accesos. El código no se puede cambiar después; el nombre sí. Solo se pueden quitar los que no tienen partidas ni accesos.</p>
     <form id="fNuevoCeco" class="acc-form ceco-form">
       <label>Código<input class="field" id="ccCod" maxlength="10" required placeholder="DE18" autocomplete="off"></label>
@@ -171,11 +174,12 @@
     <div class="grid" style="max-height:none"><table class="cons" id="tCeco"></table></div>
   </section>
 </main>
+</div>
 </section>
 
 <script src="vendor/supabase.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
-<script src="config.js?v=202612042008"></script>
-<script src="app.js?v=202612042008"></script>
+<script src="config.js?v=202612051915"></script>
+<script src="app.js?v=202612051915"></script>
 </body>
 </html>

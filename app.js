@@ -88,7 +88,7 @@ async function todo(q) { // pagina más allá de 1000 filas
   for (;;) { const { data, error } = await q().range(from, from + 999); if (error) throw error; out = out.concat(data); if (data.length < 1000) return out; from += 1000; }
 }
 async function cargar() {
-  show('vApp'); $('who').textContent = me; say('Cargando…');
+  show('vApp'); yoRender(); say('Cargando…');
   try {
     const [acc, ar, dp, li, mo, ca, re, ej, cu] = await Promise.all([
       todo(() => sb.from('accesos').select('*').order('email')),
@@ -102,6 +102,7 @@ async function cargar() {
       todo(() => sb.from('cuentas').select('codigo,nombre,tipo').order('codigo')),
     ]);
     accesos = acc; admin = acc.some(a => a.email === me && a.rol === 'admin');
+    AREAS_ALL = ar; DEP = Object.fromEntries(dp.map(d => [d.ceco, d.nombre])); yoRender();
     DEP = Object.fromEntries(dp.map(d => [d.ceco, d.nombre]));
     LINEAS = li; ordenar();
     const visibles = new Set(li.map(l => l.area));
@@ -116,7 +117,7 @@ async function cargar() {
     capt = {}; for (const c of ca) capt[c.area + '|' + c.ceco] = c.estado;
   } catch (e) { say('No se pudo cargar la información: ' + e.message, true); return; }
   if (!LINEAS.length) {
-    $('sinAcceso').classList.remove('hidden'); $('main').classList.add('hidden'); $('strip').innerHTML = ''; return;
+    $('sinAcceso').classList.remove('hidden'); $('main').classList.add('hidden'); $('strip').innerHTML = ''; navRender(); return;
   }
   $('sinAcceso').classList.add('hidden'); $('main').classList.remove('hidden');
   if (!AREAS.some(a => a.k === cur) && !(cur === TODAS && verTodas())) cur = admin ? TODAS : AREAS[0].k;
@@ -159,9 +160,7 @@ function strip() {
     const peso = a.k === TODAS ? 100 : t / G * 100;
     return `<button class="chip${a.k === TODAS ? ' todas' : ''}" type="button" data-k="${a.k}" aria-current="${view === 'cap' && cur === a.k}"><b>${esc(a.nombre)}${d ? ' •' : ''}</b><span class="amt">${money(t)}</span><span class="peso" title="${peso.toFixed(1)}% del presupuesto total"><i style="width:${peso.toFixed(1)}%"></i></span><span class="st"><i class="dot ${dots[e]}"></i>${ESTX[e]}${a.k === TODAS ? '' : ' · ' + peso.toFixed(0) + '%'}</span></button>`;
   }).join('');
-  if (verTodas()) h += `<button class="chip all" type="button" data-k="consolidado" aria-current="${view === 'cons'}"><b>Consolidado</b><span class="amt">${money(sum(mesesDe(LINEAS)))}</span><span class="st">${AREAS.filter(a => estado(a.k) === 'env').length} de ${AREAS.length} enviadas</span></button>`;
-  if (admin) h += `<button class="chip all" type="button" data-k="accesos" aria-current="${view === 'acc'}"><b>Accesos</b><span class="amt">${new Set(accesos.map(a => a.email)).size}</span><span class="st">usuarios</span></button>`;
-  $('strip').innerHTML = h;
+  $('strip').innerHTML = h; navRender();
 }
 
 // ---------- captura ----------
@@ -304,24 +303,23 @@ function cons() {
 // ---------- accesos (administrador) ----------
 function accRender() {
   const areaOpt = '<option value="">—</option>' + AREAS_ALL.map(a => `<option value="${a.k}">${esc(a.nombre)}</option>`).join('');
-  cecoRender();
   $('acArea').innerHTML = areaOpt;
   $('acCeco').innerHTML = '<option value="">Todos los departamentos</option>' + Object.entries(DEP).map(([k, v]) => `<option value="${k}">${k} · ${esc(v)}</option>`).join('');
   const an = Object.fromEntries(AREAS.map(a => [a.k, a.nombre]));
   const rolx = { admin: 'Administrador (todo)', captura: 'Captura', consulta: 'Consulta (solo lectura)' };
-  $('tAcc').innerHTML = `<thead><tr><th>Correo</th><th>Rol</th><th>Área</th><th>Departamento</th><th></th></tr></thead><tbody>` +
-    (accesos.map(a => `<tr><td>${esc(a.email)}</td><td>${rolx[a.rol]}</td><td>${a.area ? esc(an[a.area] || a.area) : a.rol === 'admin' ? 'Todas' : 'Todas'}</td><td>${a.ceco ? esc(a.ceco + ' · ' + (DEP[a.ceco] || '')) : 'Todos'}</td>
-      <td class="acts"><button class="btn sm" type="button" data-cod="${esc(a.email)}">Generar código</button> ${a.email === me && a.rol === 'admin' ? '' : `<button class="btn sm warn" type="button" data-del="${a.id}">Quitar</button>`}</td></tr>`).join('') || '<tr><td colspan="5">Sin accesos.</td></tr>') + '</tbody>';
+  $('tAcc').innerHTML = `<thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Área</th><th>Departamento</th><th></th></tr></thead><tbody>` +
+    (accesos.map(a => `<tr><td>${esc(a.nombre || '—')}</td><td>${esc(a.email)}</td><td>${rolx[a.rol]}</td><td>${a.area ? esc(an[a.area] || a.area) : a.rol === 'admin' ? 'Todas' : 'Todas'}</td><td>${a.ceco ? esc(a.ceco + ' · ' + (DEP[a.ceco] || '')) : 'Todos'}</td>
+      <td class="acts"><button class="btn sm" type="button" data-cod="${esc(a.email)}">Generar código</button> ${a.email === me && a.rol === 'admin' ? '' : `<button class="btn sm warn" type="button" data-del="${a.id}">Quitar</button>`}</td></tr>`).join('') || '<tr><td colspan="6">Sin accesos.</td></tr>') + '</tbody>';
 }
 $('acRol').onchange = () => { const r = $('acRol').value; $('acArea').disabled = r === 'admin'; $('acCeco').disabled = r === 'admin'; $('acCeco').options[0].text = r === 'consulta' ? 'Elige un departamento' : 'Todos los departamentos'; };
 $('fAcc').onsubmit = async e => {
   e.preventDefault();
-  const rol = $('acRol').value, row = { email: $('acEmail').value.trim().toLowerCase(), rol, area: rol === 'admin' ? null : $('acArea').value || null, ceco: rol === 'admin' ? null : $('acCeco').value || null };
+  const rol = $('acRol').value, row = { email: $('acEmail').value.trim().toLowerCase(), nombre: $('acNom').value.trim() || null, rol, area: rol === 'admin' ? null : $('acArea').value || null, ceco: rol === 'admin' ? null : $('acCeco').value || null };
   if (rol === 'captura' && !row.area) return say('Para captura elige el área (columna "Llenado por").', true, 'msg3');
   if (rol === 'consulta' && !row.ceco) return say('Para consulta elige el departamento.', true, 'msg3');
   const { data, error } = await sb.from('accesos').insert(row).select();
   if (error) return say(error.code === '23505' ? 'Ese acceso ya existe.' : 'No se pudo dar de alta: ' + error.message, true, 'msg3');
-  accesos.push(data[0]); accesos.sort((a, b) => a.email.localeCompare(b.email)); $('acEmail').value = '';
+  accesos.push(data[0]); accesos.sort((a, b) => a.email.localeCompare(b.email)); $('acEmail').value = ''; $('acNom').value = '';
   say(`Acceso agregado para ${row.email}. Si aún no tiene cuenta, genera su código de activación.`, false, 'msg3'); accRender(); strip();
 };
 $('tAcc').onclick = async e => {
@@ -371,7 +369,7 @@ $('fNuevoCeco').onsubmit = async e => {
   if (!nombre) return say('Escribe el nombre del departamento.', true, 'msg4');
   const { data, error } = await sb.from('departamentos').insert({ ceco, nombre }).select().single();
   if (error) return say('No se pudo agregar: ' + error.message, true, 'msg4');
-  DEP[data.ceco] = data.nombre; $('fNuevoCeco').reset(); accRender();
+  DEP[data.ceco] = data.nombre; $('fNuevoCeco').reset(); cecoRender();
   say(`CECO ${data.ceco} · ${data.nombre} agregado. Ya puedes usarlo al agregar o editar líneas y al dar accesos.`, false, 'msg4');
 };
 $('tCeco').addEventListener('click', async e => {
@@ -382,7 +380,7 @@ $('tCeco').addEventListener('click', async e => {
   const c = d.dataset.delceco;
   const { error } = await sb.from('departamentos').delete().eq('ceco', c);
   if (error) return say(error.code === '23503' ? `No se puede quitar ${c}: tiene partidas, accesos o capturas.` : 'No se pudo quitar: ' + error.message, true, 'msg4');
-  delete DEP[c]; accRender(); say(`CECO ${c} quitado.`, false, 'msg4');
+  delete DEP[c]; cecoRender(); say(`CECO ${c} quitado.`, false, 'msg4');
 });
 $('tCeco').addEventListener('submit', async e => {
   const f = e.target.closest('.ceco-ren'); if (!f) return; e.preventDefault();
@@ -390,7 +388,7 @@ $('tCeco').addEventListener('submit', async e => {
   if (!nombre) return say('El nombre no puede quedar vacío.', true, 'msg4');
   const { data, error } = await sb.from('departamentos').update({ nombre }).eq('ceco', c).select().single();
   if (error || !data) return say('No se pudo renombrar' + (error ? ': ' + error.message : '.'), true, 'msg4');
-  DEP[c] = data.nombre; cecoEdit = null; accRender(); say(`${c} ahora se llama ${data.nombre}.`, false, 'msg4');
+  DEP[c] = data.nombre; cecoEdit = null; cecoRender(); say(`${c} ahora se llama ${data.nombre}.`, false, 'msg4');
 });
 
 // ---------- exportar ----------
@@ -605,16 +603,39 @@ function opcionesCeco(id) {
   if (cecos.length === 1) ceco = cecos[0];
   $(id).value = ceco; $(id).classList.toggle('hidden', cecos.length < 2);
 }
-function modosRender() {
-  const ms = [['ppto', 'Presupuesto'], ...(admin ? [['real', 'Real']] : []), ['comp', 'Comparativo']];
-  $('modos').innerHTML = ms.map(([k, n]) => `<button type="button" role="tab" data-modo="${k}" aria-selected="${view === 'cap' && modo === k}">${n}</button>`).join('');
+const ICO = {
+  ppto: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  real: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
+  comp: '<path d="M4 20h16M7 16v-4M12 16V6M17 16V9"/>',
+  cons: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  acc: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c1.8.9 3 2.8 3 5.6"/>',
+  dep: '<rect x="9" y="3" width="6" height="5" rx="1.2"/><rect x="3" y="16" width="6" height="5" rx="1.2"/><rect x="15" y="16" width="6" height="5" rx="1.2"/><path d="M12 8v4M6 16v-2.5h12V16"/>',
+};
+function navRender() {
+  const it = [['ppto', 'Presupuesto'], ...(admin ? [['real', 'Gasto real']] : []), ['comp', 'Comparativo'],
+    ...(verTodas() ? [['cons', 'Consolidado']] : []), ...(admin ? [['acc', 'Usuarios'], ['dep', 'Departamentos']] : [])];
+  const act = view === 'cap' ? modo : view;
+  const href = { cons: '#consolidado', acc: '#accesos', dep: '#departamentos' };
+  $('nav').innerHTML = it.map(([k, n]) => `<a href="${href[k] || '#' + cur}" data-ir="${k}"${act === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${n}</a>`).join('');
 }
-$('modos').onclick = e => {
-  const b = e.target.closest('[data-modo]'); if (!b) return;
-  modo = b.dataset.modo; try { localStorage.setItem('modo', modo); } catch {}
+$('nav').onclick = e => {
+  const b = e.target.closest('[data-ir]'); if (!b) return;
+  const k = b.dataset.ir; if (!['ppto', 'real', 'comp'].includes(k)) return; // las demás van por su enlace
+  e.preventDefault();
+  modo = k; try { localStorage.setItem('modo', modo); } catch {}
   usarStore(); $('impBox').classList.add('hidden'); $('nlBox').classList.add('hidden');
   if (view !== 'cap' || location.hash.slice(1) !== cur) location.hash = cur; else route();
 };
+function yoRender() {
+  const mios = accesos.filter(a => a.email === me);
+  $('yoNom').textContent = mios.find(a => a.nombre)?.nombre || me || '';
+  const an = Object.fromEntries(AREAS_ALL.map(a => [a.k, a.nombre]));
+  if (!mios.length) { $('yoRol').textContent = ''; $('yoArea').textContent = ''; return; }
+  if (mios.some(a => a.rol === 'admin')) { $('yoRol').textContent = 'Administrador'; $('yoArea').textContent = 'Todas las áreas'; return; }
+  $('yoRol').textContent = mios.some(a => a.rol === 'captura') ? 'Captura' : 'Consulta';
+  $('yoArea').textContent = mios.map(a => a.ceco ? a.ceco + ' ' + (DEP[a.ceco] || '') : an[a.area] || a.area).filter((x, i, v) => v.indexOf(x) === i).join(', ');
+  $('yoNom').title = me;
+}
 $('fCierre').onchange = async () => {
   const v = +$('fCierre').value;
   const { error } = await sb.from('ejercicios').update({ mes_cierre: v, actualizado: new Date().toISOString(), actualizado_por: me }).eq('ejercicio', EJ);
@@ -712,17 +733,18 @@ function route() {
   const h = location.hash.slice(1);
   if (h === 'consolidado') view = 'cons';
   else if (h === 'accesos' && admin) view = 'acc';
+  else if (h === 'departamentos' && admin) view = 'dep';
   else { view = 'cap'; if ((AREAS.some(a => a.k === h) || (h === TODAS && verTodas())) && h !== cur) { cur = h; ceco = ''; $('q').value = ''; } }
   if (view === 'cons' && modo !== 'ppto') { modo = 'ppto'; usarStore(); }
   const vista = view === 'cap' && modo === 'comp' ? 'comp' : view;
-  for (const [v, id] of [['cap', 'vCap'], ['comp', 'vComp'], ['cons', 'vCons'], ['acc', 'vAcc']]) $(id).classList.toggle('hidden', v !== vista);
-  modosRender();
+  for (const [v, id] of [['cap', 'vCap'], ['comp', 'vComp'], ['cons', 'vCons'], ['acc', 'vAcc'], ['dep', 'vDep']]) $(id).classList.toggle('hidden', v !== vista);
+  $('strip').classList.toggle('hidden', view !== 'cap');
   if (vista === 'comp') { opcionesCeco('cCeco'); comp(); }
   else if (view === 'cap') {
     const cecos = [...new Set(lineasArea(cur).map(l => l.ceco))].sort();
     opcionesCeco('fCeco');
     buildGrid(); statusCap();
-  } else if (view === 'cons') cons(); else accRender();
+  } else if (view === 'cons') cons(); else if (view === 'dep') cecoRender(); else accRender();
   strip();
 }
 $('strip').onclick = e => { const b = e.target.closest('.chip'); if (b) location.hash = b.dataset.k; };

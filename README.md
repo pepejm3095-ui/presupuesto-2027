@@ -22,7 +22,7 @@ Página para que cada área capture su presupuesto mensual 2027 con base en el f
 Las reglas se validan en la base de datos (Row Level Security), no solo en la página.
 
 ## Alta de un usuario
-1. Administrador → **Accesos** → agrega correo, rol, área y departamento.
+1. Administrador → **Usuarios** (menú lateral) → agrega nombre, correo, rol, área y departamento.
 2. **Generar código** y entregárselo al usuario.
 3. El usuario entra a la página → **Activar cuenta** → correo + código + su contraseña.
 
@@ -56,8 +56,14 @@ mientras la captura siga abierta. Las líneas del formato original no se pueden 
   y quitar cualquier línea.
 
 ## Departamentos (CECO)
-En **Accesos → Departamentos (CECO)** el administrador da de alta CECO nuevos (código de 2 a 10 letras o números
+En **Departamentos** (menú lateral) el administrador da de alta CECO nuevos (código de 2 a 10 letras o números
 y nombre), los renombra y quita los que no tienen partidas ni accesos. El código no cambia una vez creado.
 
 ## Base de datos
 Migraciones en `supabase/migrations/`, función en `supabase/functions/cuentas/`.
+
+## Menú
+
+Menú lateral igual al de la plataforma de Fondo revolvente, Gastos TDC y Gastos de Viaje: Presupuesto, Gasto real
+(admin), Comparativo, Consolidado, Usuarios (admin) y Departamentos (admin). Abajo, el nombre, rol y área del usuario
+con Contraseña y Salir. En pantallas angostas el menú pasa arriba y se desliza de lado.
